@@ -8,25 +8,40 @@ from datasets import load_dataset
 from transformers import TrainingArguments, Trainer
 
 
+
 def main():
     """Main function"""
     model_name = "/home/ubuntu/Llama-3.1-8B"  # example
 
+    # Load tokenizer first
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    tokenizer.pad_token = tokenizer.eos_token  # Set pad token if not set
+
+    # Load model
     model = AutoModelForCausalLM.from_pretrained(
         model_name,
         load_in_4bit=True,
         device_map="auto"
     )
 
+    # Load and tokenize dataset
     dataset = load_dataset("json", data_files="train.jsonl")
+    
     def tokenize(example):
         text = f"Instruction: {example['instruction']}\nAnswer: {example['output']}"
-        return tokenizer(text, truncation=True, max_length=2048)
+        # Tokenize and add labels for causal language modeling
+        tokenized = tokenizer(
+            text, 
+            truncation=True, 
+            max_length=2048,
+            padding="max_length",  # Pad to max_length
+            return_tensors=None  # Return lists, not tensors
+        )
+        # For causal LM, labels are the same as input_ids
+        tokenized["labels"] = tokenized["input_ids"].copy()
+        return tokenized
 
-    tokenized = dataset.map(tokenize)
-
-
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    tokenized = dataset.map(tokenize, remove_columns=dataset["train"].column_names)
 
     lora_config = LoraConfig(
         r=16,
