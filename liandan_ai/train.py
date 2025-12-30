@@ -1,5 +1,5 @@
 """
-Main module for liandan_ai package
+Main training module for liandan_ai package
 """
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import LoraConfig, get_peft_model
@@ -78,4 +78,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

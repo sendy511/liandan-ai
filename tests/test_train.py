@@ -1,13 +1,13 @@
 """
-Tests for main module
+Tests for train module
 """
 
 import unittest
-from liandan_ai.main import main
+from liandan_ai.train import main
 
 
-class TestMain(unittest.TestCase):
-    """Test cases for main module"""
+class TestTrain(unittest.TestCase):
+    """Test cases for train module"""
 
     def test_main_exists(self):
         """Test that main function exists"""

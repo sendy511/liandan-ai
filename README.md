@@ -19,9 +19,10 @@ pip install -e .
 ## Usage
 
 ```python
-from liandan_ai import main
+from liandan_ai.train import main
 
-# Your code here
+# Run training
+main()
 ```
 
 ## Development
