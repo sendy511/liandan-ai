@@ -3,19 +3,13 @@ Main training module for liandan_ai package
 """
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import LoraConfig, get_peft_model
-import torch
 from datasets import load_dataset
 from transformers import TrainingArguments, Trainer
 
 
 
-def main():
-    """Main function"""
-    model_name = "/home/ubuntu/Llama-3.1-8B"  # example
-
-    # Load tokenizer first
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
-    tokenizer.pad_token = tokenizer.eos_token  # Set pad token if not set
+def train_model():
+    model_name = "/home/ubuntu/Llama-3.1-8B"  # Model path
 
     # Load model
     model = AutoModelForCausalLM.from_pretrained(
@@ -26,6 +20,10 @@ def main():
 
     # Load and tokenize dataset
     dataset = load_dataset("json", data_files="train.jsonl")
+
+    # Load tokenizer first
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    tokenizer.pad_token = tokenizer.eos_token  # Set pad token if not set
     
     def tokenize(example):
         text = f"Instruction: {example['instruction']}\nAnswer: {example['output']}"
@@ -77,6 +75,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
-
-
+    train_model()
